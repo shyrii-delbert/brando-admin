@@ -7,6 +7,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { AppShell } from '@/layouts/AppShell';
 import { AlbumsPage } from '@/pages/AlbumsPage';
 import { AlbumEditorPage } from '@/pages/AlbumEditorPage';
+import { OpenApiPage } from '@/pages/OpenApiPage';
 
 function ThemedToaster() {
   const { theme } = useTheme();
@@ -32,6 +33,7 @@ export default function App() {
                     path="/albums/:albumId"
                     element={<AlbumEditorPage mode="edit" />}
                   />
+                  <Route path="/open-api" element={<OpenApiPage />} />
                   <Route path="*" element={<Navigate to="/albums" replace />} />
                 </Route>
               </Routes>

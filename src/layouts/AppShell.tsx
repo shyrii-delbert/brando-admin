@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { ChevronDown, ChevronRight, LogOut } from 'lucide-react';
+import { motion } from 'motion/react';
+import { ChevronDown, ChevronRight, KeyRound, Images, LogOut } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/auth-context';
 import { BrandMark } from '@/components/ui/brand-mark';
@@ -15,10 +16,16 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { AnimatedThemeToggler } from '@/components/magicui/animated-theme-toggler';
+import { cn } from '@/lib/utils';
 
 export interface ShellOutletContext {
   setBreadcrumbLabel: (label: string | null) => void;
 }
+
+const NAV_ITEMS = [
+  { to: '/albums', label: '相簿', icon: Images, match: (p: string) => p.startsWith('/albums') },
+  { to: '/open-api', label: 'Open API', icon: KeyRound, match: (p: string) => p.startsWith('/open-api') },
+] as const;
 
 export function AppShell() {
   const { user, loading, logout } = useAuth();
@@ -37,7 +44,7 @@ export function AppShell() {
     location.pathname.startsWith('/albums/') &&
     location.pathname !== '/albums/new';
 
-  const currentCrumb = isCreate
+  const subCrumb = isCreate
     ? '新建相簿'
     : isDetail
       ? breadcrumbLabel || '编辑相簿'
@@ -101,11 +108,8 @@ export function AppShell() {
   return (
     <div className="min-h-dvh bg-sidebar lg:h-dvh lg:overflow-hidden lg:p-2">
       <div className="flex min-h-dvh flex-col bg-background lg:h-full lg:min-h-0 lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border lg:shadow-xs">
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-background/85 px-4 backdrop-blur-md sm:px-6 lg:static lg:bg-background lg:backdrop-blur-none">
-          <nav
-            aria-label="面包屑导航"
-            className="flex min-w-0 items-center gap-2 text-sm"
-          >
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/85 px-4 backdrop-blur-md sm:px-6 lg:static lg:bg-background lg:backdrop-blur-none">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <Link
               to="/albums"
               className="pressable inline-flex shrink-0 items-center rounded-lg py-1 pr-1 hover:opacity-85"
@@ -113,33 +117,56 @@ export function AppShell() {
               <BrandMark size="sm" />
             </Link>
 
-            <ChevronRight
-              className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60"
-              strokeWidth={1.75}
+            <span
               aria-hidden="true"
+              className="h-4 w-px shrink-0 bg-border"
             />
 
-            {currentCrumb ? (
-              <>
-                <Link
-                  to="/albums"
-                  className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  相簿
-                </Link>
+            <nav aria-label="主导航" className="flex shrink-0 items-center gap-1">
+              {NAV_ITEMS.map((item) => {
+                const active = item.match(location.pathname);
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className={cn(
+                      'pressable relative inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium transition-colors',
+                      active
+                        ? 'text-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="top-nav-active"
+                        transition={{ type: 'spring', bounce: 0.15, duration: 0.35 }}
+                        className="absolute inset-0 rounded-lg bg-secondary"
+                      />
+                    )}
+                    <Icon
+                      className="relative z-10 h-3.5 w-3.5 shrink-0"
+                      strokeWidth={1.85}
+                    />
+                    <span className="relative z-10">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {subCrumb && (
+              <div className="hidden min-w-0 items-center gap-1.5 text-sm text-muted-foreground md:flex">
                 <ChevronRight
                   className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60"
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
                 <span className="truncate font-medium text-foreground">
-                  {currentCrumb}
+                  {subCrumb}
                 </span>
-              </>
-            ) : (
-              <span className="font-medium text-foreground">相簿</span>
+              </div>
             )}
-          </nav>
+          </div>
 
           <div className="flex shrink-0 items-center gap-2">
             <AnimatedThemeToggler />
