@@ -13,11 +13,11 @@ const appConfigMap: Record<AppEnvironment, AppConfig> = {
     LOGIN_URL: 'https://sso-dev.delbertbeta.life',
   },
   staging: {
-    API_END_POINT: 'https://brando-staging-api.delbertbeta.life',
-    LOGIN_URL: 'https://sso-staging.delbertbeta.life',
+    API_END_POINT: '',
+    LOGIN_URL: 'https://sso.staging.delbertbeta.life',
   },
   prod: {
-    API_END_POINT: 'https://brando-api.delbertbeta.life',
+    API_END_POINT: '',
     LOGIN_URL: 'https://sso.delbertbeta.life',
   },
 };
