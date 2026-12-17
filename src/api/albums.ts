@@ -72,7 +72,7 @@ export async function uploadImage(
   file: File,
   onProgress?: (percent: number) => void,
   signal?: AbortSignal
-): Promise<string> {
+): Promise<PostImagesRes> {
   const formData = new FormData();
   formData.append('image', file);
 
@@ -94,6 +94,5 @@ export async function uploadImage(
     }
   );
 
-  const payload = assertOk(data, '上传图片失败');
-  return payload.imageId;
+  return assertOk(data, '上传图片失败');
 }

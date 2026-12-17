@@ -13,6 +13,7 @@ import {
   Loader2,
   RefreshCw,
   Star,
+  SunMedium,
   Trash2,
 } from 'lucide-react';
 import type { ImageModel } from '@/typings/images';
@@ -71,6 +72,7 @@ export function SortablePhotoItem({
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
   const isLivePhoto = Boolean(photo.image?.livePhoto?.videoPath);
+  const isHDR = Boolean(photo.image?.hdr?.format);
 
   const {
     attributes,
@@ -144,7 +146,7 @@ export function SortablePhotoItem({
                 alt={photo.title || `照片 ${index + 1}`}
                 loading="lazy"
                 onError={() => setImgFailed(true)}
-                className="h-full w-full object-cover transition-transform duration-200 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover/thumb:scale-[1.03]"
+                className="sdr-limit h-full w-full object-cover transition-transform duration-200 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover/thumb:scale-[1.03]"
               />
             )}
 
@@ -153,8 +155,8 @@ export function SortablePhotoItem({
               <Expand className="h-4 w-4" strokeWidth={2} />
             </span>
 
-            {/* Cover & Live Photo indicators */}
-            <div className="pointer-events-none absolute top-1.5 left-1.5 flex items-center gap-1">
+            {/* Cover, Live Photo & HDR indicators */}
+            <div className="pointer-events-none absolute top-1.5 left-1.5 flex flex-wrap items-center gap-1">
               {photo.isPost && (
                 <span className="inline-flex items-center gap-1 rounded-md bg-zinc-950/80 px-1.5 py-0.5 text-[11px] font-medium text-zinc-50 backdrop-blur-xs">
                   <Star className="h-2.5 w-2.5 fill-current" />
@@ -165,6 +167,12 @@ export function SortablePhotoItem({
                 <span className="inline-flex items-center gap-1 rounded-md bg-zinc-950/80 px-1.5 py-0.5 text-[11px] font-medium text-zinc-50 backdrop-blur-xs">
                   <CircleDot className="h-2.5 w-2.5" strokeWidth={2} />
                   实况
+                </span>
+              )}
+              {isHDR && (
+                <span className="inline-flex items-center gap-1 rounded-md bg-zinc-950/80 px-1.5 py-0.5 font-mono text-[11px] font-medium text-zinc-50 backdrop-blur-xs">
+                  <SunMedium className="h-2.5 w-2.5" strokeWidth={2} />
+                  HDR
                 </span>
               )}
             </div>

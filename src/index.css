@@ -133,6 +133,10 @@
 }
 
 /* Tactile press utility (Emil Kowalski standard) */
+.sdr-limit {
+  dynamic-range-limit: standard;
+}
+
 .pressable {
   transition:
     transform 140ms var(--ease-out),

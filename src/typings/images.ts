@@ -19,6 +19,11 @@ export interface ImageLivePhoto {
   presentationTimestampUs?: number;
 }
 
+export interface ImageHDR {
+  format: string;
+  headroom?: number;
+}
+
 export interface ImageModel {
   id: string;
   objectPath: string;
@@ -29,9 +34,11 @@ export interface ImageModel {
     '1080p'?: string;
   };
   livePhoto?: ImageLivePhoto | null;
+  hdr?: ImageHDR | null;
   exif?: ImageExif | null;
 }
 
 export interface PostImagesRes {
   imageId: string;
+  image?: ImageModel;
 }

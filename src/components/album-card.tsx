@@ -6,6 +6,7 @@ import {
   Eye,
   Image as ImageIcon,
   Pencil,
+  SunMedium,
   Trash2,
 } from 'lucide-react';
 import type { AlbumRes } from '@/typings/albums';
@@ -36,6 +37,9 @@ export function AlbumCard({
   const liveCount = (album.photos ?? []).filter((p) =>
     Boolean(p.image?.livePhoto?.videoPath)
   ).length;
+  const hdrCount = (album.photos ?? []).filter((p) =>
+    Boolean(p.image?.hdr?.format)
+  ).length;
   const dateLabel = dayjs(album.date).isValid()
     ? dayjs(album.date).format('YYYY/MM/DD')
     : album.date;
@@ -54,7 +58,7 @@ export function AlbumCard({
                 src={coverUrl}
                 alt={`${album.mainArea} ${album.subArea}`}
                 loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-300 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.03]"
+                className="sdr-limit h-full w-full object-cover transition-transform duration-300 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.03]"
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center text-muted-foreground/50">
@@ -70,6 +74,13 @@ export function AlbumCard({
                 className="h-3 w-3 text-zinc-100"
                 strokeWidth={2}
                 aria-label={`含 ${liveCount} 张实况照片`}
+              />
+            )}
+            {hdrCount > 0 && (
+              <SunMedium
+                className="h-3 w-3 text-zinc-100"
+                strokeWidth={2}
+                aria-label={`含 ${hdrCount} 张 HDR 照片`}
               />
             )}
             {photoCount} 张

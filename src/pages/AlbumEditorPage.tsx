@@ -229,7 +229,7 @@ export function AlbumEditorPage({ mode }: { mode: 'create' | 'edit' }) {
     void uploadQueueRef.current(async () => {
       if (controller.signal.aborted) return;
       try {
-        const imageId = await uploadImage(
+        const { imageId, image } = await uploadImage(
           file,
           (percent) => {
             setPhotos((prev) =>
@@ -247,6 +247,7 @@ export function AlbumEditorPage({ mode }: { mode: 'create' | 'edit' }) {
               ? {
                   ...p,
                   imageId,
+                  image: image ?? p.image,
                   uploadStatus: 'done',
                   uploadProgress: 100,
                   uploadError: undefined,
