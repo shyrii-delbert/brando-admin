@@ -1,30 +1,45 @@
-import React from 'react';
-import { Layout, Breadcrumb, Skeleton } from '@douyinfe/semi-ui';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
+import { Toaster } from 'sonner';
+import { ThemeProvider, useTheme } from '@/context/theme-context';
+import { AuthProvider } from '@/context/auth-context';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { AppShell } from '@/layouts/AppShell';
+import { AlbumsPage } from '@/pages/AlbumsPage';
+import { AlbumEditorPage } from '@/pages/AlbumEditorPage';
 
-import { useDarkMode } from '$hooks/use-dark-mode';
-import Header from '$components/layout/header';
-
-import * as Styled from './styled';
-import AlbumsAdmin from '$components/albums-admin';
-
-const { Content } = Layout;
-
-const App = () => {
-  useDarkMode();
-
-  return (
-    <Styled.Layout>
-      <Header />
-      <Content
-        style={{
-          padding: '24px',
-          backgroundColor: 'var(--semi-color-bg-0)',
-        }}
-      >
-        <AlbumsAdmin />
-      </Content>
-    </Styled.Layout>
-  );
+function ThemedToaster() {
+  const { theme } = useTheme();
+  return <Toaster theme={theme} richColors position="top-center" />;
 }
 
-export default App;
+export default function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <TooltipProvider>
+          <AuthProvider>
+            <BrowserRouter>
+              <Routes>
+                <Route element={<AppShell />}>
+                  <Route index element={<Navigate to="/albums" replace />} />
+                  <Route path="/albums" element={<AlbumsPage />} />
+                  <Route
+                    path="/albums/new"
+                    element={<AlbumEditorPage mode="create" />}
+                  />
+                  <Route
+                    path="/albums/:albumId"
+                    element={<AlbumEditorPage mode="edit" />}
+                  />
+                  <Route path="*" element={<Navigate to="/albums" replace />} />
+                </Route>
+              </Routes>
+            </BrowserRouter>
+            <ThemedToaster />
+          </AuthProvider>
+        </TooltipProvider>
+      </ThemeProvider>
+    </MotionConfig>
+  );
+}

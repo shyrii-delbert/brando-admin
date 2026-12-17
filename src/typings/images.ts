@@ -1,3 +1,24 @@
+export interface ImageExif {
+  manufacturer?: string;
+  model?: string;
+  dateTime?: string;
+  exposureTime?: string;
+  fNumber?: string;
+  focalLength?: string;
+  iso?: string;
+  lens?: string;
+  ev?: string;
+  gpsLatitude?: number;
+  gpsLongitude?: number;
+  [key: string]: unknown;
+}
+
+export interface ImageLivePhoto {
+  videoPath: string;
+  mime: 'video/mp4' | 'video/quicktime';
+  presentationTimestampUs?: number;
+}
+
 export interface ImageModel {
   id: string;
   objectPath: string;
@@ -7,37 +28,10 @@ export interface ImageModel {
     '720p'?: string;
     '1080p'?: string;
   };
-  exif: {
-    manufacturer?: string;
-    model?: string;
-    dateTime?: string;
-    exposureTime?: string;
-    fNumber?: string;
-    focalLength?: string;
-    iso?: string;
-    lens?: string;
-    ev?: string;
-    gpsLatitude?: number;
-    gpsLongitude?: number;
-  };
-}
-
-export interface PostImagesReq {
-  imageType: string;
-}
-
-export interface PatchImagesReq {
-  imageId: string;
+  livePhoto?: ImageLivePhoto | null;
+  exif?: ImageExif | null;
 }
 
 export interface PostImagesRes {
   imageId: string;
-}
-
-export interface GetImageAuthorizeRes {
-  tmpSecretId: string;
-  tmpSecretKey: string;
-  sessionToken: string;
-  startTime: number;
-  expiredTime: number;
 }

@@ -1,5 +1,5 @@
-import { ImageModel } from './images';
-import { PhotoModel } from './photos';
+import type { ImageModel } from './images';
+import type { PhotoModel } from './photos';
 
 export interface AlbumModel {
   id?: string;
@@ -8,7 +8,7 @@ export interface AlbumModel {
   subArea: string;
 }
 
-interface PhotoParam extends Omit<PhotoModel, 'id'> {
+export interface PhotoParam extends Omit<PhotoModel, 'id'> {
   imageId: string;
 }
 
@@ -20,10 +20,13 @@ export interface PutAlbumsReq extends Omit<AlbumModel, 'id'> {
   photos: PhotoParam[];
 }
 
+export type AlbumPhotoRes = PhotoModel & {
+  image: ImageModel;
+};
+
 export type AlbumRes = AlbumModel & {
-  photos: (PhotoModel & {
-    image: ImageModel;
-  })[];
+  id: string;
+  photos: AlbumPhotoRes[];
 };
 
 export interface GetAlbumsQuery {
@@ -37,4 +40,8 @@ export interface GetAlbumsQuery {
 export interface GetAlbumsRes {
   albums: AlbumRes[];
   total: number;
+}
+
+export interface GetAlbumDetailRes {
+  album: AlbumRes;
 }

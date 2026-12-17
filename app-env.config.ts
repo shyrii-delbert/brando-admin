@@ -20,7 +20,7 @@ const appConfigMap: Record<AppEnvironment, AppConfig> = {
 
 export const defaultAppEnvironment: AppEnvironment = 'prod';
 
-export const getAppConfig = (appEnv = defaultAppEnvironment): AppConfig => {
+export const getAppConfig = (appEnv: string = defaultAppEnvironment): AppConfig => {
   if (appEnv in appConfigMap) {
     return appConfigMap[appEnv as AppEnvironment];
   }
