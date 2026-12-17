@@ -14,7 +14,6 @@ export default defineConfig({
     },
     define: {
       API_END_POINT: JSON.stringify(appConfig.API_END_POINT),
-      LOGIN_URL: JSON.stringify(appConfig.LOGIN_URL),
     },
     alias: {
       $hooks: path.resolve(__dirname, './src/hooks'),

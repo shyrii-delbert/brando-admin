@@ -16,6 +16,11 @@ const instance = axios.create({
 });
 
 export const Api = {
+  auth: {
+    logout: () => {
+      return instance.post<Response<{}>>(ApiUrl.auth.logout);
+    },
+  },
   images: {
     post: (
       form: FormData,

@@ -4,21 +4,17 @@ export type AppEnvironment = (typeof appEnvironments)[number];
 
 type AppConfig = {
   API_END_POINT: string;
-  LOGIN_URL: string;
 };
 
 const appConfigMap: Record<AppEnvironment, AppConfig> = {
   dev: {
     API_END_POINT: 'https://brando-dev-api.delbertbeta.life',
-    LOGIN_URL: 'https://sso-dev.delbertbeta.life',
   },
   staging: {
     API_END_POINT: '',
-    LOGIN_URL: 'https://sso.staging.delbertbeta.life',
   },
   prod: {
     API_END_POINT: '',
-    LOGIN_URL: 'https://sso.delbertbeta.life',
   },
 };
 

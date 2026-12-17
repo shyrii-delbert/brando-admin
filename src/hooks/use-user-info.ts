@@ -1,7 +1,7 @@
 import { User } from '$typings/user';
+import { ApiUrl, baseUrl } from '$utils/env';
 import { Api } from '$utils/request';
 import { useEffect, useState } from 'react';
-import { Response } from '$typings/response';
 
 export const useUserInfo = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -17,8 +17,8 @@ export const useUserInfo = () => {
         setUser(userInfo.data.user);
       } catch (e) {
         console.error(e);
-        window.location.href =
-          LOGIN_URL + '?redirect_url=' + window.location.href;
+        const redirectTo = window.location.pathname + window.location.search;
+        window.location.href = `${baseUrl}${ApiUrl.auth.login}?redirect_to=${encodeURIComponent(redirectTo)}`;
       }
     })();
   }, []);
