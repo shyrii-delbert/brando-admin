@@ -24,30 +24,91 @@ function formatCamera(manufacturer?: string, model?: string): string {
   return `${mfg} ${mdl}`;
 }
 
+function formatOneDecimalTrimmed(n: number): string {
+  const rounded = Math.round(n * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+}
+
 function formatFNumber(val?: string): string {
   const s = cleanStr(val);
   if (!s) return '';
-  if (/^[fƒ]\//i.test(s)) return s;
-  return `f/${s}`;
+  const num = Number(s.replace(/^[fƒ][\s/]*/i, '').trim());
+  if (Number.isFinite(num) && num > 0) {
+    return `f/${formatOneDecimalTrimmed(num)}`;
+  }
+  return s;
 }
 
 function formatFocalLength(val?: string): string {
   const s = cleanStr(val);
   if (!s) return '';
-  if (/mm$/i.test(s)) return s;
-  return `${s}mm`;
+  const num = Number(s.replace(/\s*mm$/i, '').trim());
+  if (Number.isFinite(num) && num > 0) {
+    return `${Math.round(num)}mm`;
+  }
+  return s;
 }
 
 function formatExposureTime(val?: string): string {
   const s = cleanStr(val);
   if (!s) return '';
-  if (/s$/i.test(s)) return s;
-  const num = Number(s);
-  if (Number.isFinite(num) && num > 0 && num < 1) {
-    const denom = Math.round(1 / num);
-    if (denom > 1) return `1/${denom}s`;
+  const stripped = s.replace(/\s*s$/i, '').trim();
+  const fracMatch = stripped.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+  let num: number;
+  if (fracMatch) {
+    const numerator = Number(fracMatch[1]);
+    const denominator = Number(fracMatch[2]);
+    if (!Number.isFinite(numerator) || !Number.isFinite(denominator) || denominator <= 0) {
+      return s;
+    }
+    if (Math.abs(numerator - 1) < 1e-6 && Math.abs(denominator - Math.round(denominator)) < 1e-6 && denominator >= 2) {
+      return `1/${Math.round(denominator)}s`;
+    }
+    num = numerator / denominator;
+  } else {
+    num = Number(stripped);
   }
-  return `${s}s`;
+  if (!Number.isFinite(num) || num <= 0) return s;
+  if (num < 1) {
+    const inv = 1 / num;
+    const denom = Math.round(inv);
+    if (denom >= 2 && (num < 0.35 || Math.abs(inv - denom) / inv < 0.08)) {
+      return `1/${denom}s`;
+    }
+  }
+  return `${formatOneDecimalTrimmed(num)}s`;
+}
+
+function formatEv(val?: string): string {
+  const s = cleanStr(val);
+  if (!s) return '';
+
+  const existingFrac = s.match(/^([+-]?)(\d+\s+)?(\d+\/\d+)\s*(?:ev)?$/i);
+  if (existingFrac) {
+    const sign = existingFrac[1];
+    const whole = existingFrac[2] ? `${existingFrac[2].trim()} ` : '';
+    return `${sign}${whole}${existingFrac[3]} ev`;
+  }
+
+  const num = Number(s.replace(/\s*ev$/i, '').trim());
+  if (!Number.isFinite(num)) return s;
+
+  const abs = Math.abs(num);
+  if (abs < 0.05) return '0 ev';
+
+  const sign = num > 0 ? '+' : '-';
+  const whole = Math.floor(abs);
+  const frac = abs - whole;
+
+  if (frac < 0.05) return `${sign}${whole} ev`;
+  if (1 - frac < 0.05) return `${sign}${whole + 1} ev`;
+
+  const wholePrefix = whole > 0 ? `${whole} ` : '';
+  if (Math.abs(frac - 1 / 3) <= 0.05) return `${sign}${wholePrefix}1/3 ev`;
+  if (Math.abs(frac - 0.5) <= 0.05) return `${sign}${wholePrefix}1/2 ev`;
+  if (Math.abs(frac - 2 / 3) <= 0.05) return `${sign}${wholePrefix}2/3 ev`;
+
+  return `${sign}${formatOneDecimalTrimmed(abs)} ev`;
 }
 
 function formatIso(val?: string): string {
@@ -87,7 +148,7 @@ export function formatExifEntries(exif?: ImageExif | null): ExifEntry[] {
   const iso = formatIso(exif.iso);
   if (iso) entries.push({ label: '感光度', value: iso, mono: true });
 
-  const ev = cleanStr(exif.ev);
+  const ev = formatEv(exif.ev);
   if (ev) entries.push({ label: '曝光补偿', value: ev, mono: true });
 
   const dt = formatDateTime(exif.dateTime);

@@ -46,6 +46,7 @@ interface SortablePhotoItemProps {
   index: number;
   total: number;
   titleError?: string;
+  hideCaptionInputs?: boolean;
   onUpdate: (
     clientId: string,
     patch: Partial<Pick<EditorPhoto, 'title' | 'description'>>
@@ -62,6 +63,7 @@ export function SortablePhotoItem({
   index,
   total,
   titleError,
+  hideCaptionInputs = false,
   onUpdate,
   onSetCover,
   onRemove,
@@ -107,7 +109,12 @@ export function SortablePhotoItem({
               : 'border-border shadow-xs hover:border-foreground/15'
       )}
     >
-      <div className="flex flex-col gap-3.5 p-3.5 sm:flex-row sm:items-start">
+      <div
+        className={cn(
+          'flex flex-col gap-3.5 p-3.5 sm:flex-row',
+          hideCaptionInputs ? 'sm:items-center' : 'sm:items-start'
+        )}
+      >
         {/* Left: Drag handle + Thumbnail */}
         <div className="flex shrink-0 items-start gap-2.5">
           <div className="flex flex-col items-center gap-1 pt-0.5">
@@ -204,32 +211,36 @@ export function SortablePhotoItem({
 
         {/* Right: Form inputs + action toolbar */}
         <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-          <div className="space-y-1">
-            <Input
-              value={photo.title}
-              onChange={(e) =>
-                onUpdate(photo.clientId, { title: e.target.value })
-              }
-              error={Boolean(titleError)}
-              placeholder="照片标题（必填）"
-              aria-label={`第 ${index + 1} 张照片标题`}
-            />
-            {titleError && (
-              <p role="alert" className="text-xs text-destructive">
-                {titleError}
-              </p>
-            )}
-          </div>
+          {!hideCaptionInputs && (
+            <>
+              <div className="space-y-1">
+                <Input
+                  value={photo.title}
+                  onChange={(e) =>
+                    onUpdate(photo.clientId, { title: e.target.value })
+                  }
+                  error={Boolean(titleError)}
+                  placeholder="照片标题（必填）"
+                  aria-label={`第 ${index + 1} 张照片标题`}
+                />
+                {titleError && (
+                  <p role="alert" className="text-xs text-destructive">
+                    {titleError}
+                  </p>
+                )}
+              </div>
 
-          <Textarea
-            value={photo.description}
-            onChange={(e) =>
-              onUpdate(photo.clientId, { description: e.target.value })
-            }
-            placeholder="补充描述、拍摄心情或故事（可选）"
-            aria-label={`第 ${index + 1} 张照片描述`}
-            className="min-h-[60px]"
-          />
+              <Textarea
+                value={photo.description}
+                onChange={(e) =>
+                  onUpdate(photo.clientId, { description: e.target.value })
+                }
+                placeholder="补充描述、拍摄心情或故事（可选）"
+                aria-label={`第 ${index + 1} 张照片描述`}
+                className="min-h-[60px]"
+              />
+            </>
+          )}
 
           {/* Status & Actions row */}
           <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">

@@ -46,7 +46,7 @@ import {
 } from '@/components/photo-lightbox';
 import { BlurFade } from '@/components/magicui/blur-fade';
 import { Button } from '@/components/ui/button';
-import { FieldError, Input, Label } from '@/components/ui/input';
+import { FieldError, Input, Label, Textarea } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Dialog,
@@ -79,6 +79,7 @@ interface FieldErrors {
   mainArea?: string;
   subArea?: string;
   date?: string;
+  captionTitle?: string;
   photos?: string;
   photoTitles: Record<string, string>;
 }
@@ -96,6 +97,9 @@ export function AlbumEditorPage({ mode }: { mode: 'create' | 'edit' }) {
   const [mainArea, setMainArea] = useState('');
   const [subArea, setSubArea] = useState('');
   const [date, setDate] = useState(() => dayjs().format('YYYY-MM-DD'));
+  const [unifiedCaption, setUnifiedCaption] = useState(false);
+  const [captionTitle, setCaptionTitle] = useState('');
+  const [captionDescription, setCaptionDescription] = useState('');
   const [photos, setPhotos] = useState<EditorPhoto[]>([]);
   const [isDirty, setIsDirty] = useState(false);
 
@@ -147,6 +151,9 @@ export function AlbumEditorPage({ mode }: { mode: 'create' | 'edit' }) {
         if (cancelled) return;
         setMainArea(album.mainArea ?? '');
         setSubArea(album.subArea ?? '');
+        setUnifiedCaption(Boolean(album.unifiedCaption));
+        setCaptionTitle(album.captionTitle ?? '');
+        setCaptionDescription(album.captionDescription ?? '');
         setDate(
           dayjs(album.date).isValid()
             ? dayjs(album.date).format('YYYY-MM-DD')
@@ -426,6 +433,29 @@ export function AlbumEditorPage({ mode }: { mode: 'create' | 'edit' }) {
     });
   }, []);
 
+  const handleCaptionModeChange = useCallback(
+    (nextUnified: boolean) => {
+      if (nextUnified === unifiedCaption) return;
+      setUnifiedCaption(nextUnified);
+      setIsDirty(true);
+
+      if (nextUnified && !captionTitle.trim() && !captionDescription.trim()) {
+        const source = photos.find((p) => p.isPost) ?? photos[0];
+        if (source) {
+          if (source.title) setCaptionTitle(source.title);
+          if (source.description) setCaptionDescription(source.description);
+        }
+      }
+
+      setErrors((prev) =>
+        nextUnified
+          ? { ...prev, photoTitles: {} }
+          : { ...prev, captionTitle: undefined }
+      );
+    },
+    [unifiedCaption, captionTitle, captionDescription, photos]
+  );
+
   const handleBack = () => {
     if (isDirty || uploadingCount > 0) {
       setLeaveDialogOpen(true);
@@ -443,9 +473,15 @@ export function AlbumEditorPage({ mode }: { mode: 'create' | 'edit' }) {
     if (!date || !dayjs(date).isValid()) nextErrors.date = '请选择有效日期';
     if (photos.length === 0) nextErrors.photos = '请至少上传一张照片';
 
-    for (const photo of photos) {
-      if (!photo.title.trim()) {
-        nextErrors.photoTitles[photo.clientId] = '请填写照片标题';
+    if (unifiedCaption) {
+      if (!captionTitle.trim()) {
+        nextErrors.captionTitle = '请填写统一主文案';
+      }
+    } else {
+      for (const photo of photos) {
+        if (!photo.title.trim()) {
+          nextErrors.photoTitles[photo.clientId] = '请填写照片标题';
+        }
       }
     }
 
@@ -454,6 +490,7 @@ export function AlbumEditorPage({ mode }: { mode: 'create' | 'edit' }) {
         nextErrors.mainArea ||
           nextErrors.subArea ||
           nextErrors.date ||
+          nextErrors.captionTitle ||
           nextErrors.photos
       ) || Object.keys(nextErrors.photoTitles).length > 0;
 
@@ -495,6 +532,9 @@ export function AlbumEditorPage({ mode }: { mode: 'create' | 'edit' }) {
       mainArea: mainArea.trim(),
       subArea: subArea.trim(),
       date: dayjs(date).toISOString(),
+      unifiedCaption,
+      captionTitle: captionTitle.trim(),
+      captionDescription: captionDescription.trim(),
       photos: photos.map((p) => ({
         imageId: p.imageId!,
         title: p.title.trim(),
@@ -543,13 +583,13 @@ export function AlbumEditorPage({ mode }: { mode: 'create' | 'edit' }) {
     () =>
       photos.map((p) => ({
         key: p.clientId,
-        title: p.title,
-        description: p.description,
+        title: unifiedCaption ? captionTitle : p.title,
+        description: unifiedCaption ? captionDescription : p.description,
         isPost: p.isPost,
         image: p.image,
         previewUrl: p.previewUrl,
       })),
-    [photos]
+    [photos, unifiedCaption, captionTitle, captionDescription]
   );
 
   if (loadingDetail) {
@@ -726,6 +766,85 @@ export function AlbumEditorPage({ mode }: { mode: 'create' | 'edit' }) {
                 />
                 <FieldError message={errors.date} />
               </div>
+
+              <div className="space-y-1.5 border-t border-border/70 pt-4">
+                <Label>文案模式</Label>
+                <div
+                  role="radiogroup"
+                  aria-label="文案模式"
+                  className="grid grid-cols-2 rounded-lg bg-muted p-1"
+                >
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={!unifiedCaption}
+                    onClick={() => handleCaptionModeChange(false)}
+                    className={cn(
+                      'cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-medium transition-[background-color,color,box-shadow] duration-150',
+                      !unifiedCaption
+                        ? 'bg-background text-foreground shadow-xs'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    单图文案
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={unifiedCaption}
+                    onClick={() => handleCaptionModeChange(true)}
+                    className={cn(
+                      'cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-medium transition-[background-color,color,box-shadow] duration-150',
+                      unifiedCaption
+                        ? 'bg-background text-foreground shadow-xs'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    统一文案
+                  </button>
+                </div>
+              </div>
+
+              {unifiedCaption && (
+                <div className="space-y-4">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="album-caption-title" required>
+                      主文案
+                    </Label>
+                    <Input
+                      id="album-caption-title"
+                      value={captionTitle}
+                      onChange={(e) => {
+                        setCaptionTitle(e.target.value);
+                        setIsDirty(true);
+                        if (errors.captionTitle) {
+                          setErrors((prev) => ({
+                            ...prev,
+                            captionTitle: undefined,
+                          }));
+                        }
+                      }}
+                      error={Boolean(errors.captionTitle)}
+                      placeholder="整本相簿共用的主文案"
+                    />
+                    <FieldError message={errors.captionTitle} />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="album-caption-description">副文案</Label>
+                    <Textarea
+                      id="album-caption-description"
+                      value={captionDescription}
+                      onChange={(e) => {
+                        setCaptionDescription(e.target.value);
+                        setIsDirty(true);
+                      }}
+                      placeholder="整本相簿共用的补充描述（可选）"
+                      className="min-h-[88px]"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
@@ -877,7 +996,10 @@ export function AlbumEditorPage({ mode }: { mode: 'create' | 'edit' }) {
                       photo={photo}
                       index={index}
                       total={photos.length}
-                      titleError={errors.photoTitles[photo.clientId]}
+                      titleError={
+                        unifiedCaption ? undefined : errors.photoTitles[photo.clientId]
+                      }
+                      hideCaptionInputs={unifiedCaption}
                       onUpdate={handleUpdatePhoto}
                       onSetCover={handleSetCover}
                       onRemove={handleRemovePhoto}

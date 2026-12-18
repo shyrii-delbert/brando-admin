@@ -161,10 +161,13 @@ export function AlbumsPage() {
 
   const lightboxPhotos = useMemo<LightboxPhoto[]>(() => {
     if (!previewAlbum) return [];
+    const useUnified = Boolean(previewAlbum.unifiedCaption);
     return (previewAlbum.photos ?? []).map((p, idx) => ({
       key: p.id || `${p.image.id}-${idx}`,
-      title: p.title,
-      description: p.description,
+      title: useUnified ? (previewAlbum.captionTitle ?? '') : p.title,
+      description: useUnified
+        ? (previewAlbum.captionDescription ?? '')
+        : p.description,
       isPost: p.isPost,
       image: p.image,
     }));
