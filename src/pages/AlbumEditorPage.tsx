@@ -304,54 +304,52 @@ export function AlbumEditorPage({ mode }: { mode: 'create' | 'edit' }) {
       }
       if (validFiles.length === 0) return;
 
-      const toUpload: Array<{ clientId: string; file: File }> = [];
+      const existingFingerprints = new Set(
+        photos
+          .filter((p) => p.file)
+          .map((p) => `${p.file!.name}:${p.file!.size}:${p.file!.lastModified}`)
+      );
+      const hasCover = photos.some((p) => p.isPost);
+      const created: EditorPhoto[] = [];
+
+      for (const file of validFiles) {
+        const fp = `${file.name}:${file.size}:${file.lastModified}`;
+        if (existingFingerprints.has(fp)) continue;
+        existingFingerprints.add(fp);
+
+        const clientId = generateClientId();
+        const previewUrl = URL.createObjectURL(file);
+        blobUrlsRef.current.add(previewUrl);
+
+        created.push({
+          clientId,
+          file,
+          previewUrl,
+          isBlobUrl: true,
+          title: '',
+          description: '',
+          isPost: !hasCover && created.length === 0,
+          uploadStatus: 'uploading',
+          uploadProgress: 0,
+        });
+      }
+
+      if (created.length === 0) return;
 
       setPhotos((prev) => {
-        const existingFingerprints = new Set(
-          prev
-            .filter((p) => p.file)
-            .map((p) => `${p.file!.name}:${p.file!.size}:${p.file!.lastModified}`)
-        );
-        const hasCover = prev.some((p) => p.isPost);
-        const created: EditorPhoto[] = [];
-
-        for (const file of validFiles) {
-          const fp = `${file.name}:${file.size}:${file.lastModified}`;
-          if (existingFingerprints.has(fp)) continue;
-          existingFingerprints.add(fp);
-
-          const clientId = generateClientId();
-          const previewUrl = URL.createObjectURL(file);
-          blobUrlsRef.current.add(previewUrl);
-
-          const item: EditorPhoto = {
-            clientId,
-            file,
-            previewUrl,
-            isBlobUrl: true,
-            title: '',
-            description: '',
-            isPost: !hasCover && created.length === 0,
-            uploadStatus: 'uploading',
-            uploadProgress: 0,
-          };
-          created.push(item);
-          toUpload.push({ clientId, file });
-        }
-
-        if (created.length === 0) return prev;
-        return [...prev, ...created];
+        const prevHasCover = prev.some((p) => p.isPost);
+        const nextCreated = prevHasCover
+          ? created.map((p) => (p.isPost ? { ...p, isPost: false } : p))
+          : created;
+        return [...prev, ...nextCreated];
       });
-
-      if (toUpload.length > 0) {
-        setIsDirty(true);
-        setErrors((prev) => ({ ...prev, photos: undefined }));
-        for (const item of toUpload) {
-          startUploadForPhoto(item.clientId, item.file);
-        }
+      setIsDirty(true);
+      setErrors((prev) => ({ ...prev, photos: undefined }));
+      for (const item of created) {
+        startUploadForPhoto(item.clientId, item.file!);
       }
     },
-    [startUploadForPhoto]
+    [photos, startUploadForPhoto]
   );
 
   const handleUpdatePhoto = useCallback(
@@ -889,6 +887,7 @@ export function AlbumEditorPage({ mode }: { mode: 'create' | 'edit' }) {
               multiple
               accept={ACCEPTED_TYPES}
               className="hidden"
+              onClick={(e) => e.stopPropagation()}
               onChange={(e) => {
                 if (e.target.files?.length) {
                   handleFilesAdded(e.target.files);
